@@ -1,0 +1,23 @@
+{
+  "intents": [
+    {"name": "book_appointment", "utterances": ["book a slot", "I want an appointment", "can I see the doctor tomorrow", "schedule a visit"], "response": "Sure, which day works for you? Morning and evening slots are available."},
+    {"name": "clinic_timings", "utterances": ["when are you open", "clinic hours", "what time do you close"], "response": "We are open 9am to 1pm and 5pm to 9pm, Monday to Saturday."},
+    {"name": "report_status", "utterances": ["where is my report", "are my lab results ready", "report kab aayega"], "response": "Reports are usually ready within 24 hours. I can check the status if you share your phone number."},
+    {"name": "cancel_appointment", "utterances": ["cancel my visit", "I cannot come tomorrow", "please cancel the appointment"], "response": "No problem, I have cancelled it. Would you like to rebook?"}
+  ],
+  "escalation": {
+    "user_request": "transfer to front desk",
+    "low_confidence": "transfer to front desk",
+    "medical": "transfer to doctor on duty",
+    "complaint": "transfer to clinic manager"
+  },
+  "faqs": [
+    {"question": "Do you accept insurance?", "answer": "Yes, we accept all major insurance providers including cashless claims."},
+    {"question": "Is parking available?", "answer": "Parking is available in the basement of the building."},
+    {"question": "How much is a consultation?", "answer": "Please call the front desk for current prices."}
+  ],
+  "localized_responses": {
+    "hi": {"book_appointment": "...", "clinic_timings": "...", "report_status": "...", "cancel_appointment": "..."},
+    "te": {"book_appointment": "...", "clinic_timings": "..."}
+  }
+}
