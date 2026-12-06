@@ -36,6 +36,48 @@ class TestValidateWorkflow(unittest.TestCase):
         self.assertTrue(any("fewer than 3" in p for p in hc.validate_workflow(spec)))
 
 
+class TestMalformedSpecs(unittest.TestCase):
+    def with_field(self, field, value):
+        spec = base_spec()
+        spec[field] = value
+        return spec
+
+    def test_non_object_spec_flagged(self):
+        self.assertEqual(hc.validate_workflow([1]), ["spec must be an object"])
+        self.assertLessEqual(hc.readiness_score([1]), 40.0)
+
+    def test_non_object_intent_flagged(self):
+        spec = self.with_field("intents", ["oops"] + base_spec()["intents"])
+        self.assertIn("intent 0: must be an object", hc.validate_workflow(spec))
+        self.assertGreaterEqual(hc.readiness_score(spec), 0.0)
+
+    def test_non_string_intent_name_flagged(self):
+        spec = base_spec()
+        spec["intents"][0]["name"] = ["booking"]
+        self.assertTrue(any("name must be a string" in p for p in hc.validate_workflow(spec)))
+        hc.language_coverage(spec)
+
+    def test_bad_escalation_does_not_crash(self):
+        coverage = hc.handoff_coverage(self.with_field("escalation", ["medical"]))
+        self.assertEqual(coverage["covered"], [])
+
+    def test_bad_faq_entries_flagged_and_skipped(self):
+        spec = self.with_field("faqs", ["question", {"question": None, "answer": "x"}])
+        problems = hc.validate_workflow(spec)
+        self.assertEqual(len([p for p in problems if p.startswith("faq ")]), 2)
+        self.assertEqual(hc.faq_gap_report(spec), [])
+
+    def test_faqs_must_be_list(self):
+        spec = self.with_field("faqs", {"question": "q"})
+        self.assertIn("faqs must be a list", hc.validate_workflow(spec))
+
+    def test_bad_localized_responses_do_not_crash(self):
+        report = hc.language_coverage(self.with_field("localized_responses", ["en"]))
+        self.assertEqual(report["en"]["localized"], 0)
+        report = hc.language_coverage(self.with_field("localized_responses", {"en": ["a"]}))
+        self.assertEqual(report["en"]["localized"], 0)
+
+
 class TestHandoffCoverage(unittest.TestCase):
     def test_counts_covered_reasons(self):
         cov = hc.handoff_coverage(base_spec())
